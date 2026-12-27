@@ -415,12 +415,15 @@ For custom providers you can also set an `apiKey` field directly in `grom.custom
 ```json
 [
   { "name": "OpenRouter", "url": "https://openrouter.ai/api" },
+  { "name": "GreenPT",    "url": "https://api.greenpt.ai" },
   { "name": "Together",   "url": "https://api.together.xyz" },
   { "name": "Local (no key)", "url": "http://127.0.0.1:8080", "authType": "none" },
   { "name": "Claude proxy",   "url": "https://my-proxy.example.com", "providerFormat": "anthropic" },
   { "name": "My Gemini",  "url": "https://generativelanguage.googleapis.com/v1beta/openai", "apiKey": "AIza..." }
 ]
 ```
+
+Grom appends `/v1/models` and `/v1/chat/completions` to an OpenAI-compatible provider URL. If the documented API root ends in `/v1`, remove that final segment. For example, use `https://api.greenpt.ai` for GreenPT. Keep any earlier path, such as `/api` for OpenRouter.
 
 For most cloud providers, `name` and `url` are all you need. Optional fields:
 
