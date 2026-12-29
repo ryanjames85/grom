@@ -16,6 +16,7 @@
 import * as vscode from 'vscode';
 import * as vm from 'vm';
 import { stripHtml, isPrivateUrl } from './utils';
+import { USER_AGENT } from './version';
 
 export interface ToolDef {
   name: string;
@@ -302,7 +303,7 @@ export async function executeBuiltinTool(name: string, args: Record<string, any>
       if (!url?.startsWith('http')) return 'Error: url must start with http:// or https://';
       if (isPrivateUrl(url)) return 'Error: fetching private/internal network addresses is not allowed';
       try {
-        const res = await fetch(url, { signal: AbortSignal.timeout(10000), headers: { 'User-Agent': 'Mozilla/5.0 (compatible; Grom/1.0)' } });
+        const res = await fetch(url, { signal: AbortSignal.timeout(10000), headers: { 'User-Agent': `Mozilla/5.0 (compatible; ${USER_AGENT})` } });
         if (!res.ok) return `Error: HTTP ${res.status} ${res.statusText}`;
         const html = await res.text();
         const text = stripHtml(html).slice(0, 8000);

@@ -10,6 +10,7 @@ import { mergeSystemMessages } from './message-utils';
 import { isReasoningModel, isVisionModel, isToolsModel, isApiReasoningModel, applyLocalReasoningEffort } from './model-caps';
 import type { ModelCapabilities, ILLMProvider, ToolDefinition, ToolCallResult, AuthType } from './provider-types';
 import { parseHttpError } from './provider-types';
+import { USER_AGENT } from './version';
 
 // Monotonic counter: avoids Date.now() collisions on rapid sequential calls
 let _seq = 0;
@@ -160,7 +161,7 @@ export class OpenAICompatibleProvider implements ILLMProvider {
     }
     const hadTools = !!body.tools;
 
-    let res = await fetch(`${this.baseUrl}/v1/chat/completions`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': 'Grom/0.5.6 (rc85)', ...this.authHeader }, body: JSON.stringify(body), signal });
+    let res = await fetch(`${this.baseUrl}/v1/chat/completions`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': USER_AGENT, ...this.authHeader }, body: JSON.stringify(body), signal });
     // If the server rejected the request and tools were included, retry without them.
     // Some older/custom OpenAI-compat servers return 400 on unknown fields; this prevents regression.
     if (!res.ok && body.tools) {
@@ -171,7 +172,7 @@ export class OpenAICompatibleProvider implements ILLMProvider {
       const isToolRejection = res.status === 400 && (lower.includes('tool') || lower.includes('function'));
       if (isToolRejection) {
         delete body.tools;
-        res = await fetch(`${this.baseUrl}/v1/chat/completions`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': 'Grom/0.5.6 (rc85)', ...this.authHeader }, body: JSON.stringify(body), signal });
+        res = await fetch(`${this.baseUrl}/v1/chat/completions`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': USER_AGENT, ...this.authHeader }, body: JSON.stringify(body), signal });
         if (!res.ok) throw new Error(parseHttpError(await res.text()));
       } else {
         throw new Error(parseHttpError(errText));
@@ -263,7 +264,7 @@ export class OpenAICompatibleProvider implements ILLMProvider {
   async chat(model: string, messages: ChatMessage[], signal?: AbortSignal): Promise<string> {
     const res = await fetch(`${this.baseUrl}/v1/chat/completions`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'User-Agent': 'Grom/0.5.6 (rc85)', ...this.authHeader },
+      headers: { 'Content-Type': 'application/json', 'User-Agent': USER_AGENT, ...this.authHeader },
       body: JSON.stringify({ model, messages: mergeSystemMessages(messages), stream: false }),
       signal
     });

@@ -9,6 +9,7 @@ import { normaliseForOllama, mergeSystemMessages } from './message-utils';
 import { isReasoningModel, applyLocalReasoningEffort } from './model-caps';
 import type { ModelCapabilities, ILLMProvider, ToolDefinition, ToolCallResult } from './provider-types';
 import { parseHttpError } from './provider-types';
+import { USER_AGENT } from './version';
 
 // Monotonic counter: avoids Date.now() collisions on rapid sequential calls
 let _seq = 0;
@@ -91,7 +92,7 @@ export class OllamaProvider implements ILLMProvider {
     }
     const hadTools = !!body.tools;
 
-    let res = await fetch(`${this.baseUrl}/api/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': 'Grom/0.5.6 (rc85)' }, body: JSON.stringify(body), signal });
+    let res = await fetch(`${this.baseUrl}/api/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': USER_AGENT }, body: JSON.stringify(body), signal });
     // If the model can't handle tools (400 = unsupported, 500 = malformed tool call JSON from
     // the model), retry without them so the heuristic parser handles it instead.
     if (!res.ok && body.tools) {
@@ -101,7 +102,7 @@ export class OllamaProvider implements ILLMProvider {
         (res.status === 500 && (lower.includes('tool') || lower.includes('function') || lower.includes('closing') || lower.includes('json')));
       if (isToolRelated) {
         delete body.tools;
-        res = await fetch(`${this.baseUrl}/api/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': 'Grom/0.5.6 (rc85)' }, body: JSON.stringify(body), signal });
+        res = await fetch(`${this.baseUrl}/api/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': USER_AGENT }, body: JSON.stringify(body), signal });
         if (!res.ok) throw new Error(parseHttpError(await res.text()));
         // Signal to the agent loop that native tools failed so it can re-enable heuristic mode.
         if (!res.body) return { text: '', toolsDropped: true };

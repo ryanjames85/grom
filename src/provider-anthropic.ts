@@ -8,6 +8,7 @@ import type { ChatMessage } from './message-utils';
 import { mergeSystemMessages } from './message-utils';
 import type { ModelCapabilities, ILLMProvider, ToolDefinition, ToolCallResult } from './provider-types';
 import { parseHttpError } from './provider-types';
+import { USER_AGENT } from './version';
 
 const THINKING_BUDGET: Record<string, number> = { low: 2000, medium: 5000, high: 16000 };
 const MIN_RESPONSE_TOKENS = 4096;
@@ -103,7 +104,7 @@ export class AnthropicProvider implements ILLMProvider {
       body.tools = tools.map(t => ({ name: t.name, description: t.description, input_schema: t.inputSchema }));
     }
 
-    const headers: Record<string, string> = { 'Content-Type': 'application/json', 'User-Agent': 'Grom/0.5.6 (rc85)', ...this.authHeader };
+    const headers: Record<string, string> = { 'Content-Type': 'application/json', 'User-Agent': USER_AGENT, ...this.authHeader };
     // claude-3-7-sonnet requires the interleaved-thinking beta header; claude-4 models do not
     if (body.thinking && model.toLowerCase().includes('claude-3-7')) {
       headers['anthropic-beta'] = 'interleaved-thinking-2025-05-14';
@@ -166,7 +167,7 @@ export class AnthropicProvider implements ILLMProvider {
       })
     };
     if (system) body.system = system;
-    const res = await fetch(`${this.baseUrl}/v1/messages`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': 'Grom/0.5.6 (rc85)', ...this.authHeader }, body: JSON.stringify(body), signal });
+    const res = await fetch(`${this.baseUrl}/v1/messages`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': USER_AGENT, ...this.authHeader }, body: JSON.stringify(body), signal });
     if (!res.ok) throw new Error(parseHttpError(await res.text()));
     const data: any = await res.json();
     return data.content?.[0]?.text || '';

@@ -19,6 +19,7 @@ import * as cp from 'child_process';
 export { McpTool, ParsedToolCall, parseToolCall, buildToolSystemPrompt } from './mcp-parser';
 import type { McpTool } from './mcp-parser';
 import { log, logError } from './logger';
+import { VERSION } from './version';
 
 export interface McpServer {
   name: string;
@@ -135,7 +136,7 @@ class StdioMcpServer implements McpServer {
     const initResult = await this._send('initialize', {
       protocolVersion: '2024-11-05',
       capabilities: { tools: {} },
-      clientInfo: { name: 'grom', version: '0.1.0' }
+      clientInfo: { name: 'grom', version: VERSION }
     }, INIT_TIMEOUT_MS);
 
     // Send initialized notification (no id, fire-and-forget)
