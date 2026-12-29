@@ -582,7 +582,7 @@
     "tsc": "tsc",
     "test": "node scripts/run-tests.mjs",
     "test:fast": "mocha -r ts-node/register \"src/test/*.test.ts\"",
-    "test:integration": "mocha -r ts-node/register -r chai \"src/test/integration/**/*.itest.ts\" --timeout 180000",
+    "test:integration": "node scripts/run-integration-tests.mjs",
     "test:e2e": "mocha -r ts-node/register -r chai \"src/test/e2e/**/*.e2e.test.ts\" --timeout 120000"
   },
   "devDependencies": {

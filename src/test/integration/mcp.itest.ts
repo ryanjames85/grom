@@ -130,12 +130,20 @@ describe('MCP integration: filesystem server', function () {
   });
 
   it('an unknown tool name on a real server produces an error result, not a crash', async () => {
-    // Per the MCP spec, tools/call on an unknown name is a valid JSON-RPC response with
-    // result.isError, not a protocol-level error — so this resolves with error text rather
-    // than throwing. McpManager.callTool only throws for an unqualified/unknown SERVER name.
-    const out = await mgr.callTool('fs__not_a_real_tool', {});
-    expect(out).to.be.a('string');
-    expect(/unknown|not found|no such|error/i.test(out), `result should describe the error, got: ${out}`).to.equal(true);
+    // Server versions differ: some answer with result.isError (callTool resolves with the error
+    // text), others with a JSON-RPC error such as -32602 (callTool throws). The agent loop
+    // handles both, so accept either, as long as it describes the problem.
+    let message: string;
+    try {
+      message = await mgr.callTool('fs__not_a_real_tool', {});
+    } catch (e: any) {
+      message = e?.message ?? '';
+    }
+    expect(/unknown|not found|no such|error/i.test(message), `should describe the error, got: ${message}`).to.equal(true);
+
+    // The server must still be usable afterwards.
+    const listTool = mgr.getAllTools().find((t: any) => /list_allowed_directories/i.test(t.name));
+    expect(await mgr.callTool(listTool.name, {})).to.be.a('string').and.not.equal('');
   });
 
   it('an unknown SERVER name is rejected before any call is made', async () => {
